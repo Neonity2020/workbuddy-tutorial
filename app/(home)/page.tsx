@@ -23,8 +23,8 @@ const features = [
   },
   {
     icon: Bot,
-    title: '五条真实产线',
-    desc: '文档、PPT、数据分析、网站、小程序。每篇都是一个能照着改的完整指令。',
+    title: '六条真实产线',
+    desc: '文档、PPT、数据分析、网站、小程序、数据看板。每篇都是一个能照着改的完整指令。',
     href: '/docs/practice/docx',
   },
   {
@@ -45,7 +45,7 @@ const chapters = [
   { name: '入门', desc: '装好、认识界面、跑通第一个任务', href: '/docs/getting-started/installation' },
   { name: '核心用法', desc: '描述任务、推进对话、管理任务、验收结果、管好权限', href: '/docs/basics/task' },
   { name: '能力扩展', desc: '专家、技能、连接器、资料库、定时任务、MCP', href: '/docs/extend/expert' },
-  { name: '实战案例', desc: '文档、PPT、数据分析、网站、小程序', href: '/docs/practice/docx' },
+  { name: '实战案例', desc: '文档、PPT、数据分析、网站、小程序、数据看板', href: '/docs/practice/docx' },
   { name: '进阶技巧', desc: '提示词、记忆机制、常见问题排查', href: '/docs/advanced/prompt' },
 ];
 
@@ -88,10 +88,16 @@ export default function HomePage() {
             >
               从头读起
             </Link>
+            <Link
+              href="#showcase"
+              className="inline-flex items-center gap-2 rounded-lg border border-fd-border bg-fd-card px-5 py-2.5 text-sm font-medium text-fd-foreground transition-colors hover:bg-fd-accent"
+            >
+              看看案例
+            </Link>
           </div>
 
           <p className="mt-6 text-xs text-fd-muted-foreground">
-            5 个章节 · 21 篇 · 全程中文
+            5 个章节 · 23 篇 · 全程中文
           </p>
         </div>
       </section>
@@ -110,6 +116,62 @@ export default function HomePage() {
               <p className="mt-2 text-[13px] leading-6 text-fd-muted-foreground">{f.desc}</p>
             </Link>
           ))}
+        </div>
+      </section>
+
+      {/* Showcase */}
+      <section id="showcase" className="border-t border-fd-border bg-fd-muted/30">
+        <div className="mx-auto w-full max-w-5xl px-6 py-16 sm:py-20">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full border border-fd-border bg-fd-card px-3 py-1 text-xs font-medium text-fd-muted-foreground">
+                <span className="size-1.5 rounded-full bg-fd-primary" />
+                可交互案例
+              </span>
+              <h2 className="mt-4 text-xl font-semibold tracking-tight text-fd-foreground">
+                案例：Glassy Dashboard 数据看板
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-fd-muted-foreground">
+                四视图切换、中英双语、玻璃拟态布局、GSAP 入场动画与本地 CSV 导出。
+                所有示例数据都留在浏览器里，复制组件即可直接运行。
+              </p>
+            </div>
+            <Link
+              href="/glassy-dashboard"
+              className="group inline-flex shrink-0 items-center gap-2 text-sm font-medium text-fd-primary hover:underline"
+            >
+              查看完整案例
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+
+          <div className="mt-8 overflow-hidden rounded-xl border border-fd-border bg-fd-card shadow-sm">
+            <div className="flex items-center gap-2 border-b border-fd-border bg-fd-muted/50 px-4 py-2.5">
+              <span className="size-2.5 rounded-full bg-red-400/80" />
+              <span className="size-2.5 rounded-full bg-amber-400/80" />
+              <span className="size-2.5 rounded-full bg-emerald-400/80" />
+              <span className="ml-3 truncate font-mono text-[11px] text-fd-muted-foreground">
+                /glassy-dashboard
+              </span>
+            </div>
+            <iframe
+              src="/glassy-dashboard"
+              title="Glassy Dashboard 交互预览"
+              className="block h-[680px] w-full bg-fd-card"
+              loading="lazy"
+            />
+          </div>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            {['Next.js 16', 'React 19', 'TypeScript', 'Tailwind CSS 4', 'GSAP', 'lucide-react', '中英双语'].map((tag) => (
+              <span
+                key={tag}
+                className="rounded-full border border-fd-border bg-fd-card px-2.5 py-1 text-[11px] text-fd-muted-foreground"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
         </div>
       </section>
 

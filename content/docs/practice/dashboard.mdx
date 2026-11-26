@@ -1,0 +1,129 @@
+---
+title: 用数据看板做案例分享
+description: 集成一个可直接交互的玻璃拟态看板，含中英切换、GSAP 动画和 CSV 导出。
+icon: LayoutDashboard
+---
+
+本站首页的「案例分享」直接嵌了一个能点、能切、能导出的数据看板，独立地址是 [`/glassy-dashboard`](/glassy-dashboard)。它不需要后端，也不连数据库，所有示例数据都留在浏览器里。这类组件适合当参照：先跑起来，再把它换成你自己的业务。
+
+![数据看板实际界面：指挥中心视图，包含总收入、自动化指标、活动图表和近期活动列表](/dashboard-preview.png)
+
+<Callout type="info" title="上图是默认中文界面">
+顶部可以一键切换中英文和明暗主题，左侧Dock和底部导航都能切换视图。截图来自本站的 `/glassy-dashboard` 页面。
+</Callout>
+
+## 先看它能做什么
+
+| 能力 | 怎么用 |
+| --- | --- |
+| 四个视图 | 左侧 Dock 或底部导航切换：指挥中心、趋势、指标、运营 |
+| 周期切换 | 顶部 7 / 30 / 90 天，图表和指标一起变 |
+| 明暗主题 | 顶部月亮 / 太阳按钮，或由 `initialTheme` 指定 |
+| 中英切换 | 顶部 `EN / 中` 按钮，正文、图例、状态、CSV 表头一起翻译 |
+| CSV 导出 | 趋势页导出收入与成本，运营页导出工作项 |
+| 响应式 | 窄屏下侧边导航变底部导航，面板自动改单列 |
+
+图表、计数和进度条都带 GSAP 入场动画。系统开启「减少动态效果」时会自动降级为直接显示。
+
+## 接到自己的项目里
+
+### 1. 装依赖
+
+```bash
+pnpm add gsap @gsap/react @fontsource-variable/manrope lucide-react
+```
+
+`lucide-react` 如果项目里已经有了就不用重复装。字体和动画都是组件内部引入的，不用改全局样式入口。
+
+### 2. 放文件
+
+```text
+components/ui/glassy-dashboard.tsx      # 组件本体
+components/glassy-dashboard-demo.tsx    # 可选：跟随站点主题的示例
+app/glassy-dashboard/page.tsx           # 可选：独立预览页
+```
+
+<Callout type="info" title="为什么放 components/ui">
+`components/ui` 是 shadcn 的组件约定目录。即使项目还没初始化 shadcn，也建议遵守：`@/components/ui/...` 这个导入路径稳定，以后运行 `pnpm dlx shadcn@latest init` 或通过 CLI 添加组件时不会和现有结构打架。全局样式入口仍是 `app/global.css`，组件自己的样式内嵌在文件里，不依赖 Tailwind 类名。
+</Callout>
+
+### 3. 渲染它
+
+```tsx
+"use client";
+
+import GlassyDashboard from "@/components/ui/glassy-dashboard";
+
+export default function DashboardPage() {
+  return (
+    <GlassyDashboard
+      workspaceName="ATLAS"
+      initialLanguage="zh"
+      initialTheme="light"
+      panelFrost={12}
+    />
+  );
+}
+```
+
+组件自带 `"use client"`，本身是客户端组件。路径别名 `@/*` 由 `tsconfig.json` 提供。
+
+### 4. 可用的 Props
+
+| Prop | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `workspaceName` | `string` | `"ATLAS"` | 顶部品牌名 |
+| `panelFrost` | `number` | `12` | 玻璃模糊强度，限制在 0–36px |
+| `initialTheme` | `"light" \| "dark"` | `"light"` | 初始主题，之后由用户切换 |
+| `initialLanguage` | `"en" \| "zh"` | `"zh"` | 初始语言，之后由用户切换 |
+| `backgroundImage` | `string` | 内置照片 | 自定义背景图 URL |
+| `backgroundCredit` | `{ label, href }` | 内置署名 | 背景图署名链接 |
+
+想让看板跟随站点主题，不要直接传固定的 `initialTheme`，而是像示例文件那样监听 `<html>` 的 `class` / `data-theme` 和 `prefers-color-scheme`，把结果传进去：
+
+```tsx
+<GlassyDashboard initialTheme={dark ? "dark" : "light"} />
+```
+
+## 换成自己的数据
+
+所有示例数据都是组件文件里的常量，改完界面和 CSV 会一起变：
+
+| 常量 | 内容 |
+| --- | --- |
+| `analytics` | 7 / 30 / 90 天的收入、订单、访客、退款、图表序列 |
+| `automationActivity` | 自动化活动的每日完成量与待审量 |
+| `initialWork` | 运营看板的工作项、状态、负责人和时间 |
+| `recentActivity` | 近期活动记录 |
+
+状态值在内部保留英文键（如 `Needs review`），只在展示层翻译，所以筛选逻辑和导出都不会因为切语言而失效。接真实数据时保持这个约定：内部用稳定的键，翻译放在字典里。
+
+<Callout type="warn" title="示例数据不是真实报表">
+收入、订单、退款这些数字都是写死的演示数据，导出也是从这些数据生成的。给管理层看之前，务必接上真实数据源或在文案里标明「示例」。
+</Callout>
+
+## 用 WorkBuddy 改出自己的看板
+
+把这个组件当母版，用自然语言说清楚「改哪里、保留什么」：
+
+```text
+参考 components/ui/glassy-dashboard.tsx 再做一个「客户成功看板」：
+
+- 复用现有的玻璃拟态样式、GSAP 入场动画和中英切换
+- 四个视图改成：概览、客户健康度、工单、续约
+- 顶部周期切换保留 7 / 30 / 90 天
+- 数据先用 mock，放在组件内的常量里，状态键用英文
+- 导出 CSV 的字段改成：客户名、健康分、工单数、续约日期
+- 放到 /customer-dashboard 路由，并在首页加一个入口卡片
+
+先给我页面清单和数据结构，确认后再写代码。
+```
+
+最后一句很重要：看板类需求的返工大多发生在信息架构上，先确认页面清单和字段，比写完再推翻便宜得多。
+
+## 几个容易踩的点
+
+- **背景图**：默认是外部 CDN 图片。换成自己的图时同时传 `backgroundCredit`，避免版权和署名缺失。
+- **模糊强度**：`panelFrost` 超过 36px 会被截到 36px；透明度和模糊在「减少透明效果 / 高对比度 / 强制颜色」模式下会自动关闭。
+- **移动端**：760px 以下导航变底部标签栏，卡片改单列。别在窄屏强行塞多列图表。
+- **内嵌展示**：首页案例用的是 iframe，好处是完全隔离样式。直接把组件放进别人的页面时，注意它内部的 `position: fixed` 背景和全屏最小高度。
